@@ -1,75 +1,71 @@
-// 1. Observer para Revelação no Scroll
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-        }
-    });
-}, { threshold: 0.1 });
+// CONFIGURAÇÃO FIREBASE (Cole seus dados aqui para o banco funcionar)
+const firebaseConfig = {
+    apiKey: "SUA_API_KEY",
+    authDomain: "SEU_PROJETO.firebaseapp.com",
+    databaseURL: "https://SEU_PROJETO.firebaseio.com",
+    projectId: "SEU_PROJETO",
+    storageBucket: "SEU_PROJETO.appspot.com",
+    messagingSenderId: "ID_SENDER",
+    appId: "ID_APP"
+};
 
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+// Inicializa Firebase
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
 
-// 2. Sistema de RSVP com Trava de Dispositivo
+// Elementos
 const form = document.getElementById('form-rsvp');
 const listContainer = document.getElementById('list-container');
-const formContainer = document.getElementById('rsvp-status-container');
-const alreadyRespondedMsg = document.getElementById('already-responded');
+const formWrap = document.getElementById('form-container');
+const thanksWrap = document.getElementById('already-responded');
 
+// 1. Revelação no Scroll
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// 2. Trava de Dispositivo e Sincronização de Lista
 document.addEventListener('DOMContentLoaded', () => {
-    exibirConvidados();
-    verificarRespostaAnterior();
+    if (localStorage.getItem('voted_2704')) {
+        formWrap.style.display = 'none';
+        thanksWrap.style.display = 'block';
+    }
+    
+    // Escuta mudanças no banco de dados em tempo real
+    database.ref('convidados').on('value', (snapshot) => {
+        const data = snapshot.val();
+        listContainer.innerHTML = '';
+        if (data) {
+            Object.values(data).forEach(nome => {
+                const card = `<div class="guest-card">${nome}</div>`;
+                listContainer.innerHTML += card;
+            });
+        }
+    });
 });
 
-function verificarRespostaAnterior() {
-    // Verifica se este dispositivo já tem o marcador de resposta
-    if (localStorage.getItem('user_has_responded_2704')) {
-        formContainer.style.display = 'none';
-        alreadyRespondedMsg.style.display = 'block';
-    }
-}
-
+// 3. Enviar para o Banco de Dados
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = document.getElementById('guest-name').value;
     
     if(name) {
-        // Salva o nome na lista local
-        let convidados = JSON.parse(localStorage.getItem('convidados_2704')) || [];
-        convidados.push(name);
-        localStorage.setItem('convidados_2704', JSON.stringify(convidados));
-        
-        // Marca que este dispositivo já respondeu
-        localStorage.setItem('user_has_responded_2704', 'true');
-        
-        document.getElementById('guest-name').value = '';
-        exibirConvidados();
-        verificarRespostaAnterior();
-        alert("PRESENÇA CONFIRMADA NO KYOTO SUSHI!");
+        database.ref('convidados').push(name).then(() => {
+            localStorage.setItem('voted_2704', 'true');
+            formWrap.style.display = 'none';
+            thanksWrap.style.display = 'block';
+            alert("PRESENÇA CONFIRMADA!");
+        });
     }
 });
 
-function exibirConvidados() {
-    let convidados = JSON.parse(localStorage.getItem('convidados_2704')) || [];
-    listContainer.innerHTML = convidados.map(c => `<div class="guest-card">${c}</div>`).join('');
-}
-
+// 4. Limpeza com Senha (Admin)
 function limparLista() {
-    const SENHA_MESTRE = "3004admin"; 
-    const tentativa = prompt("DIGITE A CHAVE DE SEGURANÇA PARA RESETAR O DISPOSITIVO E A LISTA:");
-
-    if (tentativa === SENHA_MESTRE) {
-        if(confirm("APAGAR TUDO?")) {
-            localStorage.removeItem('convidados_2704');
-            localStorage.removeItem('user_has_responded_2704');
-            location.reload(); // Recarrega para liberar o formulário
-        }
+    const pass = prompt("SENHA ADMIN:");
+    if (pass === "3004admin") {
+        database.ref('convidados').remove();
+        localStorage.removeItem('voted_2704');
+        location.reload();
     }
 }
-
-// 3. Efeito Parallax
-document.addEventListener('mousemove', (e) => {
-    const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
-    const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
-    const title = document.querySelector('.main-title');
-    if(title) title.style.transform = `translate(${moveX}px, ${moveY}px)`;
-});

@@ -6,9 +6,11 @@
     <title>B-Day | 27.04</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;900&display=swap" rel="stylesheet">
+    <!-- Firebase App (Cores e Lógica) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body>
-
     <div class="parallax-bg"></div>
 
     <section class="section hero">
@@ -36,17 +38,16 @@
 
     <section id="rsvp" class="section rsvp-area">
         <div class="content reveal">
-            <div id="rsvp-status-container">
+            <div id="form-container">
                 <h2 class="final-call">PRESENÇA CONFIRMADA?</h2>
                 <form id="form-rsvp" class="form-container">
                     <input type="text" id="guest-name" placeholder="SEU NOME COMPLETO" required>
                     <button type="submit" class="btn-glitch">CONFIRMAR AGORA</button>
                 </form>
             </div>
-            <!-- Mensagem para quem já respondeu -->
             <div id="already-responded" style="display:none;">
                 <h2 class="final-call">VOCÊ JÁ ESTÁ NA LISTA!</h2>
-                <p>Obrigado por confirmar. Nos vemos no Kyoto Sushi!</p>
+                <p>Obrigado por confirmar. Nos vemos no Kyoto!</p>
             </div>
         </div>
     </section>
@@ -56,7 +57,7 @@
             <h2 class="section-title">LISTA DE CONFIRMADOS</h2>
             <div id="list-container" class="guest-grid"></div>
             <p onclick="limparLista()" style="cursor: help; opacity: 0.1; font-size: 10px; margin-top: 50px; color: #fff;">
-                SYSTEM_CORE_REDUX_CLEAR
+                ADMIN_RESET_ALL
             </p>
         </div>
     </section>
