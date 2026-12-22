@@ -40,26 +40,23 @@
         <div class="content reveal">
             <div id="form-container">
                 <h2 class="final-call">PRESENÇA CONFIRMADA?</h2>
+                <p id="rsvp-mode" role="status"></p>
                 <form id="form-rsvp" class="form-container">
-                    <input type="text" id="guest-name" placeholder="SEU NOME COMPLETO" minlength="2" maxlength="100" required>
+                    <input type="text" id="guest-name" aria-label="Seu nome completo" placeholder="SEU NOME COMPLETO" minlength="2" maxlength="100" required>
                     <button type="submit" class="btn-glitch">CONFIRMAR AGORA</button>
                 </form>
                 <p id="rsvp-feedback" role="status" aria-live="polite"></p>
             </div>
             <div id="already-responded" style="display:none;">
-                <h2 class="final-call">VOCÊ JÁ ESTÁ NA LISTA!</h2>
-                <p>Obrigado por confirmar. Nos vemos no Kyoto!</p>
+                <h2 class="final-call" id="thanks-title">PRESENÇA CONFIRMADA!</h2>
+                <p id="thanks-message">Obrigado por confirmar!</p>
             </div>
         </div>
     </section>
 
-    <section class="section admin-list">
-        <div class="content reveal">
-            <h2 class="section-title">LISTA DE CONFIRMADOS</h2>
-            <div id="list-container" class="guest-grid"></div>
-        </div>
-    </section>
 
+
+    <script src="firebase-config.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

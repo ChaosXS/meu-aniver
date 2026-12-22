@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "convidados": {
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100 && newData.val().matches(/[A-Za-zÀ-ÖØ-öø-ÿ]/)"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "rsvp-demo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test:browser": "node --test tests/browser.test.cjs",
+    "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only database --project demo-rsvp \"node --test tests/rules.test.cjs\""
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
