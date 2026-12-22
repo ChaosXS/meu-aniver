@@ -18,54 +18,56 @@ const form = document.getElementById('form-rsvp');
 const listContainer = document.getElementById('list-container');
 const formWrap = document.getElementById('form-container');
 const thanksWrap = document.getElementById('already-responded');
+const nameInput = document.getElementById('guest-name');
+const submitButton = form.querySelector('button[type="submit"]');
+const feedback = document.getElementById('rsvp-feedback');
 
-// 1. Revelação no Scroll
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
 }, { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// 2. Trava de Dispositivo e Sincronização de Lista
+function showThanks() {
+    formWrap.style.display = 'none';
+    thanksWrap.style.display = 'block';
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    if (localStorage.getItem('voted_2704')) {
-        formWrap.style.display = 'none';
-        thanksWrap.style.display = 'block';
-    }
-    
-    // Escuta mudanças no banco de dados em tempo real
+    if (localStorage.getItem('voted_2704')) showThanks();
     database.ref('convidados').on('value', (snapshot) => {
+        listContainer.replaceChildren();
         const data = snapshot.val();
-        listContainer.innerHTML = '';
-        if (data) {
-            Object.values(data).forEach(nome => {
-                const card = `<div class="guest-card">${nome}</div>`;
-                listContainer.innerHTML += card;
-            });
-        }
+        if (!data) return;
+        Object.values(data).forEach(value => {
+            if (typeof value !== 'string') return;
+            const card = document.createElement('div');
+            card.className = 'guest-card';
+            card.textContent = value.slice(0, 100);
+            listContainer.appendChild(card);
+        });
+    }, () => {
+        feedback.textContent = 'Não foi possível carregar os dados agora.';
     });
 });
 
-// 3. Enviar para o Banco de Dados
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('guest-name').value;
-    
-    if(name) {
-        database.ref('convidados').push(name).then(() => {
-            localStorage.setItem('voted_2704', 'true');
-            formWrap.style.display = 'none';
-            thanksWrap.style.display = 'block';
-            alert("PRESENÇA CONFIRMADA!");
-        });
+    const name = nameInput.value.trim();
+    if (name.length < 2 || name.length > 100 || submitButton.disabled) {
+        feedback.textContent = 'Informe um nome válido (2 a 100 caracteres).';
+        return;
+    }
+    submitButton.disabled = true;
+    feedback.textContent = 'Enviando...';
+    try {
+        await database.ref('convidados').push(name);
+        localStorage.setItem('voted_2704', 'true');
+        feedback.textContent = '';
+        showThanks();
+        alert('PRESENÇA CONFIRMADA!');
+    } catch {
+        feedback.textContent = 'Não foi possível confirmar. Tente novamente.';
+    } finally {
+        submitButton.disabled = false;
     }
 });
-
-// 4. Limpeza com Senha (Admin)
-function limparLista() {
-    const pass = prompt("SENHA ADMIN:");
-    if (pass === "3004admin") {
-        database.ref('convidados').remove();
-        localStorage.removeItem('voted_2704');
-        location.reload();
-    }
-}

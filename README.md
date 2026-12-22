@@ -8,4 +8,10 @@ Projeto de página pessoal com estilos, animações de revelação e interaçõe
 
 Abra `index.html` mantendo `style.css` e `script.js` juntos. Projeto pessoal de estudo; nenhuma informação adicional de evento foi incluída nesta documentação.
 
-Projeto de estudo. A execução não foi validada nesta revisão.
+Projeto de estudo.
+
+## Segurança e privacidade
+O cliente agora renderiza nomes como texto e não oferece exclusão administrativa. A lista usa o Firebase configurado originalmente; as regras e a autenticação do projeto Firebase não são alteradas pelo código HTML/JS. Antes de compartilhar o convite, revise acesso, consentimento de divulgação dos nomes e regras no console do Firebase.
+
+## Revisão local — 22/12/2026
+Fluxo de confirmação e renderização segura de nomes retestados no Chromium com Firebase simulado; configuração remota não verificada.
